@@ -8,6 +8,8 @@ function App() {
   const [search, setSearch] = useState("");
   const [images, setImages] = useState([]);
   const [page, setPage] = useState(1);
+  const [showModal, setShowModal] = useState(false);
+const [selectedImage, setSelectedImage] = useState(null);
 const [currentQuery, setCurrentQuery] = useState("");
    async function searchImages() {
 
@@ -29,31 +31,60 @@ setPage(1);
 
 }
 async function loadMoreImages() {
-const nextPage = page + 1;
+  const nextPage = page + 1;
 
-const response = await fetch(
-  `${url}&query=${currentQuery}&page=${nextPage}`
-);
+  const response = await fetch(
+    `${url}&query=${currentQuery}&page=${nextPage}`
+  );
 
-const data = await response.json();
+  const data = await response.json();
 
-console.log(data);
+  setImages((prevImages) => [...prevImages, ...data.results]);
+
+  setPage(nextPage);
+}
+function openModal(image) {
+  console.log("Image clicked");
+  console.log(image);
+
+  setSelectedImage(image);
+  setShowModal(true);
+}
+function closeModal() {
+  setShowModal(false);
+    setSelectedImage(null);
 }
   return (
     <>
+    {showModal && (
       <div className="imageModal">
+
         <div className="modal-content">
-          <span className="closeBtn">&times;</span>
+<span
+  className="closeBtn"
+  onClick={closeModal}
+>
+  &times;
+</span>
+         <img
+  className="modalImage"
+  src={selectedImage?.urls.regular}
+  alt={selectedImage?.alt_description}
+/>
 
-          <img className="modalImage" alt="" />
+<h2 className="imageTitle">
+  {selectedImage?.alt_description || "No Description"}
+</h2>
 
-          <h2 className="imageTitle"></h2>
+<p className="photographer">
+  📸 {selectedImage?.user.name}
+</p>
 
-          <p className="photographer"></p>
-
-          <p className="likes"></p>
+<p className="likes">
+  ❤️ {selectedImage?.likes} Likes
+</p>
         </div>
-      </div>
+      </div>)}
 
       <h1 className="heading">Image Search</h1>
 
@@ -72,22 +103,25 @@ console.log(data);
      <div className="images-container">
   {images.map((image) => (
     <div className="image-card" key={image.id}>
-      <img
-        src={image.urls.small}
-        alt={image.alt_description || "Image"}
-      />
+     <img
+  src={image.urls.small}
+  alt={image.alt_description || "Image"}
+  onClick={() => openModal(image)}
+/>
 
       <p>{image.alt_description || "Image"}</p>
     </div>
   ))}
 </div>
 
-      <button
-  className="loadMoreBtn"
-  onClick={loadMoreImages}
-    >
-  Load More
-</button>
+  {images.length > 0 && (
+  <button
+    className="loadMoreBtn"
+    onClick={loadMoreImages}
+  >
+    Load More
+  </button>
+)}
     </>
   );
 }
